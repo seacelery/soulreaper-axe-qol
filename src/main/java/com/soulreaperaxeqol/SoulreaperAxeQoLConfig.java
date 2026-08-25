@@ -48,6 +48,16 @@ public interface SoulreaperAxeQoLConfig extends Config {
 	}
 
 	@ConfigItem(
+			keyName = "disableAxeOrbStyling",
+			name = "Disable axe-specific orb",
+			description = "Keep the special attack orb its normal appearance and hide the Soulreaper stack overlays entirely",
+			position = 0,
+			section = "Positioning"
+	) default boolean disableAxeOrbStyling() {
+		return false;
+	}
+
+	@ConfigItem(
 			keyName = "alwaysOnTop",
 			name = "Always display on top",
 			description = "Select to always display the orb on top of other UI elements",

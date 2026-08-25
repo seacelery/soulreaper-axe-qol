@@ -110,7 +110,7 @@ public class SoulreaperAxeQoLNativeOrbOverlay extends Overlay {
 
     @Override
     public Dimension render(Graphics2D g) {
-        if (!plugin.isSoulreaperAxeEquipped()) return null;
+        if (!plugin.isSoulreaperAxeEquipped() || config.disableAxeOrbStyling()) return null;
 
         loadSpecOrbImage();
         renderNativeOrbOverlay(g);

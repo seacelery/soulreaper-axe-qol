@@ -118,6 +118,12 @@ public class SoulreaperAxeQoLPlugin extends Plugin {
 			overlayManager.remove(extraOrbOverlay);
 			overlayManager.add(extraOrbOverlay);
 		}
+
+		if (event.getKey().equals("disableAxeOrbStyling")) {
+			extraOrbOverlay.refreshOrbImages();
+			nativeOrbOverlay.refreshOrbImages();
+			updateOrbColour();
+		}
 	}
 
 	@Subscribe
@@ -264,7 +270,7 @@ public class SoulreaperAxeQoLPlugin extends Plugin {
 				BufferedImage orbImage = ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/spec_orb_image.png")));
 				BufferedImage orbActivatedImage = ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/spec_orb_activated_image.png")));
 
-				if (soulreaperAxeEquipped) {
+				if (soulreaperAxeEquipped && !config.disableAxeOrbStyling()) {
 					orbImage = extraOrbOverlay.recolorImage(orbImage, config.getSoulreaperOrbColor());
 					orbActivatedImage = extraOrbOverlay.recolorImage(orbActivatedImage, config.getSoulreaperOrbColor());
 				} else {
