@@ -1,8 +1,12 @@
 package com.soulreaperaxeqol;
 
+import java.awt.Color;
+
 public final class SoulreaperAxeQoLConstants
 {
     private SoulreaperAxeQoLConstants() {}
+
+    public static final Color NATIVE_SPEC_ORB_DISABLED_COLOR = new Color(0x878885);
 
     public static final int DEFAULT_TOTAL_SPEC_REGEN_TICKS = 50;
     public static final int LIGHTBEARER_TOTAL_SPEC_REGEN_TICKS = DEFAULT_TOTAL_SPEC_REGEN_TICKS / 2;

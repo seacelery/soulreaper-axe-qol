@@ -182,8 +182,8 @@ public class SoulreaperAxeQoLExtraOrbOverlay extends Overlay {
 
     @Override
     public Dimension render(Graphics2D g) {
-        // hide entirely when axe-specific styling is disabled
-        if (config.disableAxeOrbStyling()) return null;
+        // hide entirely when the axe stack orb is hidden
+        if (config.hideAxeStackOrb()) return null;
 
         // hide minimap orb when Soulreaper Axe not equipped and no stacks are remaining
         if (!plugin.isSoulreaperAxeEquipped() && plugin.getSoulreaperStackCount() == 0) return null;

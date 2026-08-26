@@ -48,12 +48,12 @@ public interface SoulreaperAxeQoLConfig extends Config {
 	}
 
 	@ConfigItem(
-			keyName = "disableAxeOrbStyling",
-			name = "Disable axe-specific orb",
-			description = "Keep the special attack orb its normal appearance and hide the Soulreaper stack overlays entirely",
+			keyName = "hideAxeStackOrb",
+			name = "Hide axe stack orb",
+			description = "Always show the normal special attack orb, filled by spec energy, and hide the Soulreaper stack overlays even when the axe is equipped",
 			position = 0,
 			section = "Positioning"
-	) default boolean disableAxeOrbStyling() {
+	) default boolean hideAxeStackOrb() {
 		return false;
 	}
 
@@ -146,10 +146,20 @@ public interface SoulreaperAxeQoLConfig extends Config {
 	}
 
 	@ConfigItem(
+			keyName = "useNativeGreyOrb",
+			name = "Use native grey orb colour",
+			description = "When 'Hide axe stack orb' is enabled, colour the spec orb using the native disabled/grey colour instead of the special attack orb colour",
+			position = 10,
+			section = "Colours"
+	) default boolean useNativeGreyOrb() {
+		return false;
+	}
+
+	@ConfigItem(
 			keyName = "specRegenColour",
 			name = "Special attack regen colour",
 			description = "Select a colour for the special attack regen timer",
-			position = 10,
+			position = 11,
 			section = "Colours"
 	) default Color getSpecRegenColor() {
 		return new Color(0x00d0ff);
@@ -159,7 +169,7 @@ public interface SoulreaperAxeQoLConfig extends Config {
 			keyName = "soulreaperOrbColour",
 			name = "Soulreaper stacks orb colour",
 			description = "Select a colour for the Soulreaper Axe orb",
-			position = 11,
+			position = 12,
 			section = "Colours"
 	) default Color getSoulreaperOrbColor() {
 		return new Color(0x8D4BD3);
@@ -169,7 +179,7 @@ public interface SoulreaperAxeQoLConfig extends Config {
 			keyName = "soulreaperRegenColour",
 			name = "Soulreaper stacks regen colour",
 			description = "Select a colour for the Soulreaper Axe regen timer",
-			position = 12,
+			position = 13,
 			section = "Colours"
 	) default Color getSoulreaperRegenColor() {
 		return new Color(0xcb45e6);

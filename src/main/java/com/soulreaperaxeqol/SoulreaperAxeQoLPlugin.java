@@ -56,6 +56,9 @@ public class SoulreaperAxeQoLPlugin extends Plugin {
 	private SoulreaperAxeQoLNativeOrbOverlay nativeOrbOverlay;
 
 	@Inject
+	private SoulreaperAxeQoLSpecOrbOverlay specOrbOverlay;
+
+	@Inject
 	private SoulreaperAxeQoLConfig config;
 
 	@Getter
@@ -86,6 +89,7 @@ public class SoulreaperAxeQoLPlugin extends Plugin {
 	protected void startUp() throws Exception {
 		overlayManager.add(nativeOrbOverlay);
 		overlayManager.add(extraOrbOverlay);
+		overlayManager.add(specOrbOverlay);
 
 		configManager.setConfiguration("regenmeter", "showSpecial", true);
 		updateOrbColour();
@@ -95,6 +99,7 @@ public class SoulreaperAxeQoLPlugin extends Plugin {
 	protected void shutDown() throws Exception {
 		overlayManager.remove(nativeOrbOverlay);
 		overlayManager.remove(extraOrbOverlay);
+		overlayManager.remove(specOrbOverlay);
 
 		resetOrbColour();
 	}
@@ -109,6 +114,7 @@ public class SoulreaperAxeQoLPlugin extends Plugin {
 		if (event.getGroup().equals("soulreaperaxeqol") && (event.getKey().equals("soulreaperOrbColour") || event.getKey().equals("specOrbColour"))) {
 			extraOrbOverlay.refreshOrbImages();
 			nativeOrbOverlay.refreshOrbImages();
+			specOrbOverlay.refreshOrbImages();
 			updateOrbColour();
 		}
 
@@ -119,9 +125,10 @@ public class SoulreaperAxeQoLPlugin extends Plugin {
 			overlayManager.add(extraOrbOverlay);
 		}
 
-		if (event.getKey().equals("disableAxeOrbStyling")) {
+		if (event.getKey().equals("hideAxeStackOrb") || event.getKey().equals("useNativeGreyOrb")) {
 			extraOrbOverlay.refreshOrbImages();
 			nativeOrbOverlay.refreshOrbImages();
+			specOrbOverlay.refreshOrbImages();
 			updateOrbColour();
 		}
 	}
@@ -270,9 +277,12 @@ public class SoulreaperAxeQoLPlugin extends Plugin {
 				BufferedImage orbImage = ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/spec_orb_image.png")));
 				BufferedImage orbActivatedImage = ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/spec_orb_activated_image.png")));
 
-				if (soulreaperAxeEquipped && !config.disableAxeOrbStyling()) {
+				if (soulreaperAxeEquipped && !config.hideAxeStackOrb()) {
 					orbImage = extraOrbOverlay.recolorImage(orbImage, config.getSoulreaperOrbColor());
 					orbActivatedImage = extraOrbOverlay.recolorImage(orbActivatedImage, config.getSoulreaperOrbColor());
+				} else if (soulreaperAxeEquipped && config.hideAxeStackOrb() && config.useNativeGreyOrb()) {
+					orbImage = extraOrbOverlay.recolorImage(orbImage, NATIVE_SPEC_ORB_DISABLED_COLOR);
+					orbActivatedImage = extraOrbOverlay.recolorImage(orbActivatedImage, NATIVE_SPEC_ORB_DISABLED_COLOR);
 				} else {
 					orbImage = extraOrbOverlay.recolorImage(orbImage, config.getSpecOrbColor());
 					orbActivatedImage = extraOrbOverlay.recolorImage(orbActivatedImage, config.getSpecOrbColor());
