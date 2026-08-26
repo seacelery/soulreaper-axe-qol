@@ -336,4 +336,5 @@ public class SoulreaperAxeQoLNativeOrbOverlay extends Overlay {
         g.setColor(color);
         g.draw(arc);
     }
+
 }

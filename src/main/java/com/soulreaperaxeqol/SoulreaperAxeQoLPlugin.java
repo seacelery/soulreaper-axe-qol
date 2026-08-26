@@ -102,6 +102,9 @@ public class SoulreaperAxeQoLPlugin extends Plugin {
 		overlayManager.remove(specOrbOverlay);
 
 		resetOrbColour();
+		// specOrbOverlay only restores the native text widget's visibility from within its own
+		// render(), which stops firing the moment it's removed above - so do it explicitly here.
+		clientThread.invokeLater(specOrbOverlay::restoreSpecEnergyText);
 	}
 
 	@Provides

@@ -234,17 +234,17 @@ public class SoulreaperAxeQoLExtraOrbOverlay extends Overlay {
         if (plugin.isSoulreaperAxeEquipped()) {
             if (!config.showTextOnOrb()) {
                 renderOrbIcon(g, specialAttackSprite);
-                renderText(g, String.valueOf(plugin.getSpecialAttackPercent()), true, (double) plugin.getSpecialAttackPercent() / 100, 0, 5);
+                renderText(g, String.valueOf(plugin.getSpecialAttackPercent()), true, plugin.getSpecialAttackPercent(), 100, 0, 5);
             } else {
-                renderText(g, String.valueOf(plugin.getSpecialAttackPercent()), true, (double) plugin.getSpecialAttackPercent() / 100, 24, 3);
+                renderText(g, String.valueOf(plugin.getSpecialAttackPercent()), true, plugin.getSpecialAttackPercent(), 100, 24, 3);
             }
             renderExtraOrbRegenTimer(g, plugin.getSpecRegenProgress(), config.getSpecRegenColor(), true);
         } else {
             if (!config.showTextOnOrb()) {
                 renderOrbIcon(g, soulreaperSprite);
-                renderText(g, String.valueOf(plugin.getSoulreaperStackCount()), true, (double) plugin.getSoulreaperStackCount() / (double) SOULREAPER_MAX_STACKS, 0, 5);
+                renderText(g, String.valueOf(plugin.getSoulreaperStackCount()), true, plugin.getSoulreaperStackCount(), SOULREAPER_MAX_STACKS, 0, 5);
             } else {
-                renderText(g, String.valueOf(plugin.getSoulreaperStackCount()), true, (double) plugin.getSoulreaperStackCount() / (double) SOULREAPER_MAX_STACKS, 24, 3);
+                renderText(g, String.valueOf(plugin.getSoulreaperStackCount()), true, plugin.getSoulreaperStackCount(), SOULREAPER_MAX_STACKS, 24, 3);
             }
             renderExtraOrbRegenTimer(g, plugin.getSoulreaperRegenProgress(), config.getSoulreaperRegenColor(), true);
         }
@@ -429,7 +429,7 @@ public class SoulreaperAxeQoLExtraOrbOverlay extends Overlay {
         g.drawImage(image, x, y, null);
     }
 
-    private void renderText(Graphics2D g, String text, boolean applyShadow, double progressPercent, int textOffsetX, int textOffsetY) {
+    private void renderText(Graphics2D g, String text, boolean applyShadow, int value, int maxValue, int textOffsetX, int textOffsetY) {
         Widget widget = getSpecOrbWidget();
         if (widget == null) {
             return;
@@ -454,9 +454,7 @@ public class SoulreaperAxeQoLExtraOrbOverlay extends Overlay {
             g.drawString(text, centerX - textWidth / 2 + 1, centerY + textHeight / 4 + 1);
         }
 
-        float hue = (float) (120 * progressPercent / 360);
-        Color progressColor = Color.getHSBColor(hue, 1.0f, 1.0f);
-        g.setColor(progressColor);
+        g.setColor(getOrbTextColor(value, maxValue));
         g.drawString(text, centerX - textWidth / 2, centerY + textHeight / 4);
     }
 

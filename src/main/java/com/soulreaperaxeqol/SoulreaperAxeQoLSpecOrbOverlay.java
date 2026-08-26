@@ -2,6 +2,7 @@ package com.soulreaperaxeqol;
 
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.Shape;
@@ -14,6 +15,7 @@ import net.runelite.api.Client;
 import net.runelite.api.widgets.Widget;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.client.config.ConfigManager;
+import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
@@ -22,6 +24,7 @@ import java.awt.image.BufferedImage;
 import java.util.Objects;
 
 import static com.soulreaperaxeqol.SoulreaperAxeQoLConstants.NATIVE_SPEC_ORB_DISABLED_COLOR;
+import static com.soulreaperaxeqol.SoulreaperAxeQoLConstants.getOrbTextColor;
 
 /**
  * Repaints the native special attack orb with a normal spec-energy fill and the
@@ -31,9 +34,15 @@ import static com.soulreaperaxeqol.SoulreaperAxeQoLConstants.NATIVE_SPEC_ORB_DIS
  */
 @Slf4j
 public class SoulreaperAxeQoLSpecOrbOverlay extends Overlay {
-    private static final int ANCHOR_OFFSET_X = 12;
+    // Matches RuneLite core's RegenMeterOverlay anchor (OFFSET=27, DIAMETER=26) exactly,
+    // so this orb stays concentric with the regen ring it now relies on instead of drawing its own.
+    private static final int REGEN_METER_OFFSET_X = 27;
 
     private static final double INNER_CIRCLE_DIAMETER = 26D;
+
+    private static final double ANCHOR_OFFSET_X = REGEN_METER_OFFSET_X + INNER_CIRCLE_DIAMETER / 2.0;
+
+    private static final int TEXT_OFFSET_Y = 2;
 
     private static final Color OUTER_ORB_COLOR = new Color(0x151515);
 
@@ -47,6 +56,8 @@ public class SoulreaperAxeQoLSpecOrbOverlay extends Overlay {
 
     private boolean imagesLoaded = false;
 
+    private final Font osrsFont;
+
     private Widget getSpecOrbWidget()
     {
         Widget widget = client.getWidget(InterfaceID.Orbs.ORB_SPECENERGY);
@@ -57,6 +68,19 @@ public class SoulreaperAxeQoLSpecOrbOverlay extends Overlay {
         }
 
         return widget != null && !widget.isHidden() ? widget : null;
+    }
+
+    /**
+     * Resolved from the orb graphic's own hidden state (which we never touch) rather than the
+     * text widget's own, since we hide the text widget ourselves and still need to find it again
+     * on later frames.
+     */
+    private Widget getSpecEnergyTextWidget()
+    {
+        Widget resizableOrb = client.getWidget(InterfaceID.Orbs.ORB_SPECENERGY);
+        boolean resizable = resizableOrb != null && !resizableOrb.isHidden();
+
+        return client.getWidget(resizable ? InterfaceID.Orbs.SPECENERGY_TEXT : InterfaceID.OrbsNomap.SPECENERGY_TEXT);
     }
 
     public void refreshOrbImages()
@@ -100,6 +124,8 @@ public class SoulreaperAxeQoLSpecOrbOverlay extends Overlay {
         this.plugin = plugin;
         this.config = config;
 
+        this.osrsFont = FontManager.getRunescapeSmallFont();
+
         try {
             specialAttackSprite = ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/special_attack_sprite.png")));
         } catch (Exception error) {
@@ -109,10 +135,17 @@ public class SoulreaperAxeQoLSpecOrbOverlay extends Overlay {
 
     @Override
     public Dimension render(Graphics2D g) {
-        if (!plugin.isSoulreaperAxeEquipped() || !config.hideAxeStackOrb()) return null;
+        if (!plugin.isSoulreaperAxeEquipped() || !config.hideAxeStackOrb()) {
+            // Not our mode right now (axe unequipped, a different weapon equipped, or the
+            // toggle is off) - make sure the native text widget isn't left hidden from a
+            // previous frame where it was.
+            restoreSpecEnergyText();
+            return null;
+        }
 
         loadSpecOrbImage();
         renderSpecOrb(g);
+        renderSpecEnergyText(g);
 
         return null;
     }
@@ -146,7 +179,7 @@ public class SoulreaperAxeQoLSpecOrbOverlay extends Overlay {
 
         Rectangle bounds = widget.getBounds();
 
-        double centerX = bounds.x + bounds.width / 2.0 + ANCHOR_OFFSET_X;
+        double centerX = bounds.x + ANCHOR_OFFSET_X;
         double centerY = bounds.y + bounds.height / 2.0;
 
         g.setColor(OUTER_ORB_COLOR);
@@ -199,12 +232,55 @@ public class SoulreaperAxeQoLSpecOrbOverlay extends Overlay {
 
         Rectangle bounds = widget.getBounds();
 
-        int centerX = (int) Math.round(bounds.x + bounds.width / 2.0 + ANCHOR_OFFSET_X);
+        int centerX = (int) Math.round(bounds.x + ANCHOR_OFFSET_X);
         int centerY = (int) Math.round(bounds.y + bounds.height / 2.0);
 
         int x = centerX - image.getWidth() / 2;
         int y = centerY - image.getHeight() / 2;
 
         g.drawImage(image, x, y, null);
+    }
+
+    public void restoreSpecEnergyText()
+    {
+        Widget widget = getSpecEnergyTextWidget();
+        if (widget != null) {
+            widget.setHidden(false);
+        }
+    }
+
+    /**
+     * The native client keeps rewriting this widget's text to the axe's stack count on its own
+     * schedule (varbit changes, script ticks), so fighting over the value with setText() always
+     * loses for a frame here and there. Instead we just hide the native widget every frame and
+     * draw our own number - same "paint over it" approach the axe-stack orb graphic itself uses,
+     * relying on this overlay's ABOVE_WIDGETS layer to guarantee it draws after the (hidden)
+     * native widget every frame, with nothing left to race.
+     */
+    private void renderSpecEnergyText(Graphics2D g)
+    {
+        Widget widget = getSpecEnergyTextWidget();
+        if (widget == null) {
+            return;
+        }
+
+        widget.setHidden(true);
+
+        Rectangle bounds = widget.getBounds();
+        String text = String.valueOf(plugin.getSpecialAttackPercent());
+
+        g.setFont(osrsFont);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+        int textWidth = g.getFontMetrics().stringWidth(text);
+        int textHeight = g.getFontMetrics().getHeight();
+        int centerX = bounds.x + bounds.width / 2;
+        int centerY = bounds.y + bounds.height / 2 + TEXT_OFFSET_Y;
+
+        g.setColor(Color.BLACK);
+        g.drawString(text, centerX - textWidth / 2 + 1, centerY + textHeight / 4 + 1);
+
+        g.setColor(getOrbTextColor(plugin.getSpecialAttackPercent(), 100));
+        g.drawString(text, centerX - textWidth / 2, centerY + textHeight / 4);
     }
 }
