@@ -27,6 +27,7 @@ import java.awt.image.BufferedImage;
 import java.util.Objects;
 
 import static com.soulreaperaxeqol.SoulreaperAxeQoLConstants.*;
+import com.soulreaperaxeqol.SoulreaperAxeQoLConfig.themes;
 
 @Slf4j
 public class SoulreaperAxeQoLExtraOrbOverlay extends Overlay {
@@ -107,58 +108,22 @@ public class SoulreaperAxeQoLExtraOrbOverlay extends Overlay {
         return recoloredImage;
     }
 
-    private Color getChosenBaseColor() {
-        switch (config.theme()) {
-            case DEFAULT:
-                return new Color(0x695a4b);
-            case DARK:
-                return new Color(0x2B2B2B);
-            case PINK:
-                return new Color(0x996b72);
-            case PURPLE:
-                return new Color(0x473157);
-            case WOODEN:
-                return new Color(0x4A3638);
-            case CUSTOM:
-            default:
-                return config.getBaseColor();
-        }
+    private Color getChosenBaseColor()
+    {
+        themes theme = config.theme();
+        return theme == themes.CUSTOM ? config.getBaseColor() : theme.getBase();
     }
 
-    private Color getChosenBorderColor() {
-        switch (config.theme()) {
-            case DEFAULT:
-                return new Color(0x4d4439);
-            case DARK:
-                return new Color(0x1F1F1F);
-            case PINK:
-                return new Color(0x8c5b63);
-            case PURPLE:
-                return new Color(0x382745);
-            case WOODEN:
-                return new Color(0x614243);
-            case CUSTOM:
-            default:
-                return config.getBorderColor();
-        }
+    private Color getChosenBorderColor()
+    {
+        themes theme = config.theme();
+        return theme == themes.CUSTOM ? config.getBorderColor() : theme.getBorder();
     }
 
-    private Color getChosenShadowColor() {
-        switch (config.theme()) {
-            case DEFAULT:
-                return new Color(0x332c1a);
-            case DARK:
-                return new Color(0x121212);
-            case PINK:
-                return new Color(0x332c1a);
-            case PURPLE:
-                return new Color(0x23192b);
-            case WOODEN:
-                return new Color(0x362222);
-            case CUSTOM:
-            default:
-                return config.getShadowColor();
-        }
+    private Color getChosenShadowColor()
+    {
+        themes theme = config.theme();
+        return theme == themes.CUSTOM ? config.getShadowColor() : theme.getShadow();
     }
 
     @Inject

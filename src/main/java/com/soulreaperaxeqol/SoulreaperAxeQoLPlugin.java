@@ -87,7 +87,6 @@ public class SoulreaperAxeQoLPlugin extends Plugin {
 		overlayManager.add(nativeOrbOverlay);
 		overlayManager.add(extraOrbOverlay);
 
-		configManager.setConfiguration("regenmeter", "showSpecial", true);
 		updateOrbColour();
 	}
 

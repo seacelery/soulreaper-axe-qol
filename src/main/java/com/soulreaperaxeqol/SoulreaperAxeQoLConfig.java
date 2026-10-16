@@ -1,6 +1,8 @@
 package com.soulreaperaxeqol;
 
 import java.awt.Color;
+
+import lombok.Getter;
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
@@ -12,14 +14,26 @@ public interface SoulreaperAxeQoLConfig extends Config {
 	public static final int MAX_OFFSET_VALUE = 10000;
 	public static final int MIN_OFFSET_VALUE = -10000;
 
-	public enum themes {
-		DEFAULT,
-		DARK,
-		PINK,
-		PURPLE,
-		WOODEN,
-		CUSTOM
-	}
+	@Getter
+    public enum themes {
+		DEFAULT(0x695a4b, 0x4d4439, 0x332c1a),
+		DARK(0x2B2B2B, 0x1F1F1F, 0x121212),
+		PINK(0x996b72, 0x8c5b63, 0x332c1a),
+		PURPLE(0x473157, 0x382745, 0x23192b),
+		WOODEN(0x4A3638, 0x614243, 0x362222),
+		CUSTOM(0, 0, 0);
+
+		private final Color base;
+		private final Color border;
+		private final Color shadow;
+
+		themes(int base, int border, int shadow) {
+			this.base = new Color(base);
+			this.border = new Color(border);
+			this.shadow = new Color(shadow);
+		}
+
+    }
 
 	@ConfigSection(
 			name = "Positioning",

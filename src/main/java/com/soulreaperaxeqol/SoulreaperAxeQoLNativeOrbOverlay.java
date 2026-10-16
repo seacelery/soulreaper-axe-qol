@@ -25,11 +25,13 @@ import java.awt.image.BufferedImage;
 import java.util.Objects;
 
 import static com.soulreaperaxeqol.SoulreaperAxeQoLConstants.*;
+import com.soulreaperaxeqol.SoulreaperAxeQoLConfig.themes;
 
 @Slf4j
 public class SoulreaperAxeQoLNativeOrbOverlay extends Overlay {
     private static final int ANCHOR_OFFSET_X = 12;
 
+    private static final double BASE_CIRCLE_DIAMETER = 29D;
     private static final double INNER_CIRCLE_DIAMETER = 26D;
     private static final double REGEN_DIAMETER = 25.5D;
 
@@ -92,6 +94,18 @@ public class SoulreaperAxeQoLNativeOrbOverlay extends Overlay {
         return recoloredImage;
     }
 
+    private Color getChosenBaseColor()
+    {
+        themes theme = config.theme();
+        return theme == themes.CUSTOM ? config.getBaseColor() : theme.getBase();
+    }
+
+    private Color getChosenBorderColor()
+    {
+        themes theme = config.theme();
+        return theme == themes.CUSTOM ? config.getBorderColor() : theme.getBorder();
+    }
+
     @Inject
     public SoulreaperAxeQoLNativeOrbOverlay(Client client, SoulreaperAxeQoLPlugin plugin, SoulreaperAxeQoLConfig config, ConfigManager configManager) {
         setPosition(OverlayPosition.DYNAMIC);
@@ -140,10 +154,38 @@ public class SoulreaperAxeQoLNativeOrbOverlay extends Overlay {
         }
     }
 
-
-
     private void renderNativeOrbOverlay(Graphics2D g)
     {
+        Color baseColor = getChosenBaseColor();
+        Color borderColor = getChosenBorderColor();
+
+        renderOrb(g);
+
+        renderRegenTimerMask(g);
+        renderOuterCircle(g, borderColor, 90, 360, -0.5);
+        renderOuterCircle(g, baseColor, 167, 70, -0.5);
+        renderOrbIcon(g, soulreaperSprite);
+
+        Graphics2D regenG = (Graphics2D) g.create();
+        try
+        {
+            regenG.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            regenG.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+
+            renderNativeOrbRegenTimer(
+                    regenG,
+                    plugin.getSoulreaperRegenProgress(),
+                    config.getSoulreaperRegenColor(),
+                    false
+            );
+        }
+        finally
+        {
+            regenG.dispose();
+        }
+    }
+
+    private void renderOrb(Graphics2D g) {
         BufferedImage nativeOrbImage = plugin.isSpecialAttackEnabled() ? soulreaperOrbActivatedImage : soulreaperOrbImage;
 
         Widget widget = getSpecOrbWidget();
@@ -192,28 +234,6 @@ public class SoulreaperAxeQoLNativeOrbOverlay extends Overlay {
         finally
         {
             g.setClip(prevClip);
-        }
-
-        renderRegenTimerMask(g);
-        renderOrbIcon(g, soulreaperSprite);
-
-
-        Graphics2D regenG = (Graphics2D) g.create();
-        try
-        {
-            regenG.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            regenG.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
-
-            renderNativeOrbRegenTimer(
-                    regenG,
-                    plugin.getSoulreaperRegenProgress(),
-                    config.getSoulreaperRegenColor(),
-                    false
-            );
-        }
-        finally
-        {
-            regenG.dispose();
         }
     }
 
@@ -310,6 +330,37 @@ public class SoulreaperAxeQoLNativeOrbOverlay extends Overlay {
         finally
         {
             g.setClip(prevClip);
+            g.setStroke(prevStroke);
+        }
+    }
+
+    private void renderOuterCircle(Graphics2D g, Color color, int startAngle, int sweep, double offsetDiameter)
+    {
+        Widget widget = getSpecOrbWidget();
+        if (widget == null) {
+            return;
+        }
+
+        Rectangle bounds = widget.getBounds();
+        double centerX = bounds.x + bounds.width / 2.0 + ANCHOR_OFFSET_X;
+        double centerY = bounds.y + bounds.height / 2.0;
+
+        Stroke prevStroke = g.getStroke();
+        try
+        {
+            final Stroke STROKE = new BasicStroke(3f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER);
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setStroke(STROKE);
+            g.setColor(color);
+            // stretching the circle 1px left
+            g.draw(new Arc2D.Double(
+                    centerX - BASE_CIRCLE_DIAMETER / 2 - 1,
+                    centerY - BASE_CIRCLE_DIAMETER / 2,
+                    BASE_CIRCLE_DIAMETER + offsetDiameter + 1, BASE_CIRCLE_DIAMETER + offsetDiameter,
+                    startAngle, sweep, Arc2D.OPEN));
+        }
+        finally
+        {
             g.setStroke(prevStroke);
         }
     }
